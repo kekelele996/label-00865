@@ -106,6 +106,9 @@ export class Bullet {
         this.rotationSpeed = options.rotationSpeed || 0;
         this.origin = options.origin || { x: x, y: y };
         this.length = options.length || 200;
+
+        // 子弹颜色
+        this.color = options.color || CONSTANTS.COLORS.NEON_BLUE;
     }
 
     update(dt) {
@@ -173,16 +176,13 @@ export class Bullet {
             return;
         }
 
-        if (this.type === 'normal') {
-            ctx.fillStyle = CONSTANTS.COLORS.NEON_BLUE;
-            ctx.shadowColor = CONSTANTS.COLORS.NEON_BLUE;
+        if (this.type === 'normal' || this.type === 'laser') {
+            ctx.fillStyle = this.color;
+            ctx.shadowColor = this.color;
         } else if (this.type === 'enemy') {
             ctx.fillStyle = CONSTANTS.COLORS.NEON_RED;
             ctx.shadowColor = CONSTANTS.COLORS.NEON_RED;
         } else if (this.type === 'tracking') {
-            ctx.fillStyle = CONSTANTS.COLORS.NEON_PURPLE;
-            ctx.shadowColor = CONSTANTS.COLORS.NEON_PURPLE;
-        } else if (this.type === 'laser') {
             ctx.fillStyle = CONSTANTS.COLORS.NEON_PURPLE;
             ctx.shadowColor = CONSTANTS.COLORS.NEON_PURPLE;
         }
