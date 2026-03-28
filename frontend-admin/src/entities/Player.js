@@ -2,8 +2,9 @@ import { CONSTANTS } from '../utils/Constants.js';
 import { Bullet } from './Objects.js';
 
 export class Player {
-    constructor(game) {
+    constructor(game, skinManager) {
         this.game = game;
+        this.skinManager = skinManager;
         this.width = CONSTANTS.PLAYER.WIDTH;
         this.height = CONSTANTS.PLAYER.HEIGHT;
         this.x = CONSTANTS.CANVAS_WIDTH / 2 - this.width / 2;
@@ -23,6 +24,10 @@ export class Player {
         this.laserTimer = 0;
         this.shield = 0;
         this.maxShield = 2;
+    }
+
+    getCurrentSkin() {
+        return this.skinManager.getCurrentSkin();
     }
 
     update(dt, input) {
@@ -81,20 +86,21 @@ export class Player {
     shoot() {
         const cx = this.x + this.width / 2;
         const cy = this.y;
+        const skin = this.getCurrentSkin();
 
         this.game.audio.playSound(this.weaponLevel === 3 ? 'laser' : 'shoot');
 
         if (this.weaponLevel === 1) {
             // Single shot
-            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal'));
+            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal', { skinColor: skin.bulletColor }));
         } else if (this.weaponLevel === 2) {
             // Triple shot
-            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal'));
-            this.game.bullets.push(new Bullet(cx, cy, -2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal'));
-            this.game.bullets.push(new Bullet(cx, cy, 2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal'));
+            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal', { skinColor: skin.bulletColor }));
+            this.game.bullets.push(new Bullet(cx, cy, -2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal', { skinColor: skin.bulletColor }));
+            this.game.bullets.push(new Bullet(cx, cy, 2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal', { skinColor: skin.bulletColor }));
         } else if (this.weaponLevel === 3) {
             // Laser
-            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED * 2, 'laser'));
+            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED * 2, 'laser', { skinColor: skin.bulletColor }));
         }
     }
 
@@ -154,6 +160,8 @@ export class Player {
         // Blink if invulnerable
         if (this.isInvulnerable && Math.floor(Date.now() / 100) % 2 === 0) return;
 
+        const skin = this.getCurrentSkin();
+
         ctx.save();
         // Shield Effect
         if (this.shield > 0) {
@@ -171,9 +179,9 @@ export class Player {
 
         // Body
         ctx.fillStyle = '#000';
-        ctx.strokeStyle = CONSTANTS.COLORS.NEON_BLUE;
+        ctx.strokeStyle = skin.bodyColor;
         ctx.lineWidth = 2;
-        ctx.shadowColor = CONSTANTS.COLORS.NEON_BLUE;
+        ctx.shadowColor = skin.bodyColor;
         ctx.shadowBlur = 15;
 
         ctx.beginPath();
@@ -186,8 +194,8 @@ export class Player {
         ctx.stroke();
 
         // Engine glow
-        ctx.fillStyle = CONSTANTS.COLORS.NEON_PURPLE;
-        ctx.shadowColor = CONSTANTS.COLORS.NEON_PURPLE;
+        ctx.fillStyle = skin.flameColor;
+        ctx.shadowColor = skin.flameColor;
         ctx.beginPath();
         ctx.rect(-5, this.height/2, 10, 5);
         ctx.fill();

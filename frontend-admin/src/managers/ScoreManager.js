@@ -11,6 +11,10 @@ export class ScoreManager {
         this.streakTimeWindow = 10000; // 10s
     }
 
+    getCurrentScore() {
+        return this.score;
+    }
+
     addScore(points) {
         this.score += points;
 

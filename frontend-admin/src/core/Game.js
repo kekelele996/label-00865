@@ -6,6 +6,7 @@ import { Player } from '../entities/Player.js';
 import { EnemyManager } from '../managers/EnemyManager.js';
 import { ScoreManager } from '../managers/ScoreManager.js';
 import { UIManager } from '../managers/UIManager.js';
+import { SkinManager } from '../managers/SkinManager.js';
 import { Particle, Item, BackgroundParticle } from '../entities/Objects.js';
 
 export class Game {
@@ -19,7 +20,8 @@ export class Game {
 
         this.input = new Input();
         this.audio = new AudioController();
-        this.ui = new UIManager();
+        this.skinManager = new SkinManager();
+        this.ui = new UIManager(this);
 
         this.isRunning = false;
         this.isPaused = false;
@@ -97,7 +99,7 @@ export class Game {
     }
 
     reset() {
-        this.player = new Player(this);
+        this.player = new Player(this, this.skinManager);
         this.scoreManager = new ScoreManager(this);
         this.enemyManager = new EnemyManager(this);
 
@@ -134,6 +136,8 @@ export class Game {
         this.isRunning = false;
         this.audio.stopBGM();
         this.scoreManager.saveHighscore();
+        // 将本次游戏分数添加到累积分数，触发皮肤解锁检测
+        this.skinManager.addToCumulativeScore(this.scoreManager.score);
         this.ui.showGameOver(this.scoreManager.score, this.scoreManager.highScore);
     }
 

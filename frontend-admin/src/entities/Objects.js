@@ -94,6 +94,7 @@ export class Bullet {
         this.height = type === 'laser' ? 40 : (type === 'rotating_laser' ? 60 : 10);
         this.markedForDeletion = false;
         this.isPlayer = (type !== 'enemy' && type !== 'tracking' && type !== 'rotating_laser');
+        this.skinColor = options.skinColor || null;
 
         // 跟踪子弹属性
         this.isTracking = options.tracking || false;
@@ -173,19 +174,21 @@ export class Bullet {
             return;
         }
 
-        if (this.type === 'normal') {
-            ctx.fillStyle = CONSTANTS.COLORS.NEON_BLUE;
-            ctx.shadowColor = CONSTANTS.COLORS.NEON_BLUE;
+        let color;
+        if (this.isPlayer && this.skinColor) {
+            color = this.skinColor;
+        } else if (this.type === 'normal') {
+            color = CONSTANTS.COLORS.NEON_BLUE;
         } else if (this.type === 'enemy') {
-            ctx.fillStyle = CONSTANTS.COLORS.NEON_RED;
-            ctx.shadowColor = CONSTANTS.COLORS.NEON_RED;
+            color = CONSTANTS.COLORS.NEON_RED;
         } else if (this.type === 'tracking') {
-            ctx.fillStyle = CONSTANTS.COLORS.NEON_PURPLE;
-            ctx.shadowColor = CONSTANTS.COLORS.NEON_PURPLE;
+            color = CONSTANTS.COLORS.NEON_PURPLE;
         } else if (this.type === 'laser') {
-            ctx.fillStyle = CONSTANTS.COLORS.NEON_PURPLE;
-            ctx.shadowColor = CONSTANTS.COLORS.NEON_PURPLE;
+            color = this.skinColor || CONSTANTS.COLORS.NEON_PURPLE;
         }
+
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
 
         ctx.shadowBlur = 10;
         ctx.fillRect(this.x - this.width/2, this.y - this.height/2, this.width, this.height);

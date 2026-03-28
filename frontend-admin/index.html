@@ -76,7 +76,24 @@
                     目标：消灭精英机甲与终极母舰
                 </p>
                 <p class="start-controls-hint" id="start-controls-hint"></p>
-                <button id="btn-start" class="cyber-btn large glow">开始游戏</button>
+                <div class="btn-group">
+                    <button id="btn-select-skin" class="cyber-btn">选择战机</button>
+                    <button id="btn-start" class="cyber-btn large glow">开始游戏</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 皮肤选择面板 -->
+        <div id="modal-skin" class="modal hidden">
+            <div class="modal-content glass-panel skin-panel">
+                <h2 class="neon-text">选择战机</h2>
+                <div class="skin-grid" id="skin-grid">
+                    <!-- 皮肤选项由JS动态生成 -->
+                </div>
+                <div class="skin-info" id="skin-info">
+                    <p>当前分数可解锁更多皮肤</p>
+                </div>
+                <button id="btn-close-skin" class="cyber-btn">返回</button>
             </div>
         </div>
 
