@@ -129,6 +129,8 @@ export class EnemyManager {
             this.game.player.triggerInvulnerability();
             this.game.player.invulnerabilityTimer = 5000; // 5秒无敌
             this.game.ui.showMessage("ULTIMATE VICTORY! 5s INVINCIBLE!");
+            // 标记终极BOSS已被击败，解锁对应皮肤
+            this.game.skinManager.setUltimateBossKilled();
         }
     }
 }
