@@ -1,5 +1,6 @@
 import { CONSTANTS } from '../utils/Constants.js';
 import { Bullet } from './Objects.js';
+import { SkinManager } from '../managers/SkinManager.js';
 
 export class Player {
     constructor(game) {
@@ -23,6 +24,9 @@ export class Player {
         this.laserTimer = 0;
         this.shield = 0;
         this.maxShield = 2;
+
+        this.skinManager = new SkinManager();
+        this.currentSkin = this.skinManager.getSelectedSkin();
     }
 
     update(dt, input) {
@@ -84,17 +88,19 @@ export class Player {
 
         this.game.audio.playSound(this.weaponLevel === 3 ? 'laser' : 'shoot');
 
+        const bulletColor = this.currentSkin.colors.bullet;
+
         if (this.weaponLevel === 1) {
             // Single shot
-            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal'));
+            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal', { color: bulletColor }));
         } else if (this.weaponLevel === 2) {
             // Triple shot
-            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal'));
-            this.game.bullets.push(new Bullet(cx, cy, -2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal'));
-            this.game.bullets.push(new Bullet(cx, cy, 2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal'));
+            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED, 'normal', { color: bulletColor }));
+            this.game.bullets.push(new Bullet(cx, cy, -2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal', { color: bulletColor }));
+            this.game.bullets.push(new Bullet(cx, cy, 2, -CONSTANTS.BULLET.SPEED * 0.9, 'normal', { color: bulletColor }));
         } else if (this.weaponLevel === 3) {
             // Laser
-            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED * 2, 'laser'));
+            this.game.bullets.push(new Bullet(cx, cy, 0, -CONSTANTS.BULLET.SPEED * 2, 'laser', { color: bulletColor }));
         }
     }
 
@@ -171,9 +177,9 @@ export class Player {
 
         // Body
         ctx.fillStyle = '#000';
-        ctx.strokeStyle = CONSTANTS.COLORS.NEON_BLUE;
+        ctx.strokeStyle = this.currentSkin.colors.body;
         ctx.lineWidth = 2;
-        ctx.shadowColor = CONSTANTS.COLORS.NEON_BLUE;
+        ctx.shadowColor = this.currentSkin.colors.body;
         ctx.shadowBlur = 15;
 
         ctx.beginPath();
@@ -186,8 +192,8 @@ export class Player {
         ctx.stroke();
 
         // Engine glow
-        ctx.fillStyle = CONSTANTS.COLORS.NEON_PURPLE;
-        ctx.shadowColor = CONSTANTS.COLORS.NEON_PURPLE;
+        ctx.fillStyle = this.currentSkin.colors.engine;
+        ctx.shadowColor = this.currentSkin.colors.engine;
         ctx.beginPath();
         ctx.rect(-5, this.height/2, 10, 5);
         ctx.fill();

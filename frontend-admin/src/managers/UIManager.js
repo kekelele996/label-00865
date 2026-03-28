@@ -1,3 +1,5 @@
+import { SkinManager } from './SkinManager.js';
+
 export class UIManager {
     constructor() {
         this.livesContainer = document.getElementById('hud-lives');
@@ -12,16 +14,30 @@ export class UIManager {
         this.modalStart = document.getElementById('modal-start');
         this.modalPause = document.getElementById('modal-pause');
         this.modalGameOver = document.getElementById('modal-gameover');
+        this.modalSkin = document.getElementById('modal-skin');
 
         this.finalScoreEl = document.getElementById('final-score');
         this.highScoreEl = document.getElementById('high-score');
+
+        // Skin selection elements
+        this.skinGrid = document.getElementById('skin-grid');
+        this.btnSelectSkin = document.getElementById('btn-select-skin');
+        this.btnConfirmSkin = document.getElementById('btn-confirm-skin');
+        this.btnCancelSkin = document.getElementById('btn-cancel-skin');
 
         // Loading
         this.loader = document.getElementById('loader');
         this.progressBar = document.getElementById('progress-bar');
 
+        // Skin manager
+        this.skinManager = new SkinManager();
+        this.selectedSkin = this.skinManager.getSelectedSkin();
+
         // 检测设备类型并更新控制提示
         this.updateControlsHint();
+        
+        // 初始化皮肤选择功能
+        this.initSkinSelection();
     }
 
     updateControlsHint() {
@@ -124,5 +140,89 @@ export class UIManager {
 
     hideStart() {
         this.modalStart.style.display = 'none';
+    }
+
+    initSkinSelection() {
+        this.btnSelectSkin.addEventListener('click', () => {
+            this.showSkinModal();
+        });
+
+        this.btnCancelSkin.addEventListener('click', () => {
+            this.hideSkinModal();
+        });
+
+        this.btnConfirmSkin.addEventListener('click', () => {
+            if (this.selectedSkin) {
+                this.skinManager.selectSkin(this.selectedSkin.id);
+                this.hideSkinModal();
+            }
+        });
+    }
+
+    showSkinModal() {
+        this.modalSkin.classList.remove('hidden');
+        this.renderSkinGrid();
+    }
+
+    hideSkinModal() {
+        this.modalSkin.classList.add('hidden');
+    }
+
+    renderSkinGrid() {
+        this.skinGrid.innerHTML = '';
+        const skins = this.skinManager.getSkins();
+
+        skins.forEach(skin => {
+            const skinCard = document.createElement('div');
+            skinCard.className = 'skin-card';
+            skinCard.dataset.skinId = skin.id;
+
+            if (skin.id === this.selectedSkin.id) {
+                skinCard.classList.add('selected');
+            }
+
+            if (!skin.unlocked) {
+                skinCard.classList.add('locked');
+            }
+
+            const preview = document.createElement('div');
+            preview.className = 'skin-preview';
+            preview.style.borderColor = skin.colors.body;
+            preview.style.boxShadow = `0 0 15px ${skin.colors.body}`;
+
+            const name = document.createElement('div');
+            name.className = 'skin-name';
+            name.textContent = skin.name;
+
+            const condition = document.createElement('div');
+            condition.className = 'unlock-condition';
+            condition.textContent = skin.unlockCondition;
+
+            skinCard.appendChild(preview);
+            skinCard.appendChild(name);
+            if (!skin.unlocked) {
+                const lockIcon = document.createElement('div');
+                lockIcon.className = 'lock-icon';
+                lockIcon.textContent = '🔒';
+                skinCard.appendChild(lockIcon);
+                skinCard.appendChild(condition);
+            }
+
+            skinCard.addEventListener('click', () => {
+                if (skin.unlocked) {
+                    this.selectedSkin = skin;
+                    this.renderSkinGrid();
+                }
+            });
+
+            this.skinGrid.appendChild(skinCard);
+        });
+    }
+
+    updateSkinUnlocks(score, defeatedBosses) {
+        const newUnlocked = this.skinManager.checkUnlockConditions(score, defeatedBosses);
+        if (newUnlocked) {
+            this.showMessage('🎉 新皮肤已解锁！');
+        }
     }
 }
